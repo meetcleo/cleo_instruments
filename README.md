@@ -1,35 +1,167 @@
 # CleoInstruments
 
-TODO: Delete this and the text below, and describe your gem
+`CleoInstruments` is a Ruby gem, built on top of `ActiveSupport::Notifications`,
+that turns event names into first-class `Instrument` classes capable of
+counting, gauging, timing, logging, and exception handling via pluggable
+services.
 
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/cleo_instruments`. To experiment with that code, run `bin/console` for an interactive prompt.
+## Requirements
+
+- Ruby 3.4 or later
+- ActiveSupport 8.x
 
 ## Installation
 
-TODO: Replace `UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG` with your gem name right after releasing it to RubyGems.org. Please do not do it earlier due to security reasons. Alternatively, replace this section with instructions to install your gem from git if you don't plan to release to RubyGems.org.
+Add the gem to your application's Gemfile:
 
-Install the gem and add to the application's Gemfile by executing:
-
-```bash
-bundle add UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+```ruby
+gem "cleo_instruments"
 ```
 
-If bundler is not being used to manage dependencies, install the gem by executing:
+Then require it:
 
-```bash
-gem install UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+```ruby
+require "cleo_instruments"
 ```
+
+In a Rails application, a Railtie unsubscribes all instruments before classes
+are unloaded on reload.
 
 ## Usage
 
-TODO: Write usage instructions here
+### Defining an Instrument
+
+Each event is handled by an `Instrument` subclass. The class name is derived
+from the event name by reversing its dot-separated parts, so the event
+`render.action_view` is handled by `ActionView::RenderInstrument`:
+
+```ruby
+module ActionView
+  class RenderInstrument < CleoInstruments::Instrument
+    self.count_events = true
+    self.log_events = true
+    self.time_events = true
+    self.handle_exceptions = true
+
+    def handle(event:)
+      # Optional custom work for each event
+    end
+  end
+end
+```
+
+An Instrument subscribes itself to its event when its class is defined.
+
+### Emitting events
+
+```ruby
+CleoInstruments.instrument("render.action_view", template_name: "home") do |payload|
+  # The work being instrumented
+end
+```
+
+`CleoInstruments.instrument` raises `CleoInstruments::MissingInstrumentError`
+if no Instrument class exists for the event.
+
+To record a rescued exception so that the exception handling service picks it
+up, merge it into the payload:
+
+```ruby
+CleoInstruments.instrument("render.action_view") do |payload|
+  risky_work
+rescue => e
+  payload.merge!(CleoInstruments.error_to_instrument_payload(e))
+  fallback_value
+end
+```
+
+### Services
+
+Each behavior is delegated to a service, which is only called when the
+matching flag is enabled on the Instrument:
+
+| Flag                | Service setting              | Default service                             |
+| ------------------- | ---------------------------- | ------------------------------------------- |
+| `count_events`      | `counting_service`           | `Services::DefaultCountingService`          |
+| `gauge_events`      | `gauging_service`            | None: must be set                           |
+| `time_events`       | `timing_service`             | `Services::DefaultTimingService`            |
+| `log_events`        | `logging_service`            | `Services::DefaultLoggingService`           |
+| `handle_exceptions` | `exception_handling_service` | `Services::DefaultExceptionHandlingService` |
+
+When a flag is disabled, the matching `Null*` service is used and does nothing.
+A custom service includes the matching module and implements its method:
+`CountingService#count`, `GaugingService#gauge`, `TimingService#time`,
+`LoggingService#log` or `ExceptionHandlingService#handle`, each taking
+`event:`.
+
+A gauge reports point-in-time readings that the emitter puts in the payload,
+such as a backlog size or an age, so `DefaultGaugingService` is told which
+payload keys are its measurements:
+
+```ruby
+self.gauge_events = true
+self.gauging_service = CleoInstruments::Services::DefaultGaugingService.new(
+  measurements: %i[candidates oldest_age_days],
+)
+```
+
+The default counting, gauging and timing services report to
+`CleoInstruments.metric_reporter`, which does nothing until it is configured
+(see [Configuration](#configuration)).
+
+### Payload safelisting
+
+Services only report payload keys that have been explicitly allowed. The
+default services allow none, apart from the exception class that every
+service reports. Allow keys for one service instance:
+
+```ruby
+CleoInstruments::Services::DefaultLoggingService.new(allow_payload_keys: %i[template_name])
+```
+
+Or for every instance of a service class, for example in an initializer:
+
+```ruby
+CleoInstruments::Services::DefaultCountingService.allow_payload_keys(:status)
+```
+
+Class-level keys also apply to instances created before the call. They are
+not inherited by subclasses.
+
+### Configuration
+
+```ruby
+CleoInstruments.configure do |config|
+  config.logger = Rails.logger
+  config.metric_reporter = MyMetricReporter.new
+end
+```
+
+| Setting                | Default                               | Purpose                                  |
+| ---------------------- | ------------------------------------- | ---------------------------------------- |
+| `logger`               | A null logger                         | Where the default logging services write |
+| `metric_reporter`      | `CleoInstruments::NullMetricReporter` | Where the default metric services report |
+| `subscriber_framework` | `ActiveSupport::Notifications`        | What Instruments subscribe to            |
+
+A metric reporter responds to three methods, which take the metric name, a
+value where relevant, and the safelisted payload as keyword tags:
+
+```ruby
+class MyMetricReporter
+  def increment(name, **tags); end
+  def measure(name, duration, **tags); end
+  def gauge(name, value, **tags); end
+end
+```
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
-
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+```bash
+bin/setup
+bundle exec rake
+```
 
 ## License
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
+The gem is available as open source under the terms of the
+[MIT License](https://opensource.org/licenses/MIT).
