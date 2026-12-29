@@ -1,5 +1,5 @@
 # Runs the test suite against every Ruby version the gem supports, and RuboCop
-# once against the oldest.
+# once against the canonical Ruby version.
 
 name: Ruby
 
@@ -11,6 +11,11 @@ on:
 
 permissions:
   contents: read
+
+env:
+  # The main Ruby version, used by jobs that only need to run once.
+  # Keep it the newest version in the test matrix.
+  CANONICAL_RUBY_VERSION: '4.1.0'
 
 jobs:
   test:
@@ -43,8 +48,7 @@ jobs:
     - name: Set up Ruby
       uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
       with:
-        # Keep in step with TargetRubyVersion in .rubocop.yml.
-        ruby-version: '3.4'
+        ruby-version: ${{ env.CANONICAL_RUBY_VERSION }}
         bundler-cache: true # runs 'bundle install' and caches installed gems automatically
     - name: Run RuboCop
       run: bundle exec rubocop --format github
