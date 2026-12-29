@@ -29,7 +29,7 @@ Layout/LineLength:
   Enabled: true
   Max: 80
   AllowedPatterns:
-    - "\\A#\\s{2}\\S+\\s{2,}\\S"
+    - "\\A\\s*#"
 
 Layout/MultilineMethodCallIndentation:
   EnforcedStyle: indented
@@ -207,29 +207,11 @@ Style/RedundantConstantBase:
 Style/RescueStandardError:
   Enabled: false
 
-Style/StringLiterals:
-  EnforcedStyle: double_quotes
-
-Style/StringLiteralsInInterpolation:
-  EnforcedStyle: double_quotes
-
 Style/SymbolArray:
   Enabled: false
 
-Style/TrailingCommaInArguments:
-  Enabled: true
-  EnforcedStyleForMultiline: consistent_comma
-
-Style/TrailingCommaInArrayLiteral:
-  Enabled: true
-  EnforcedStyleForMultiline: consistent_comma
-
 Style/TrailingCommaInBlockArgs:
   Enabled: true
-
-Style/TrailingCommaInHashLiteral:
-  Enabled: true
-  EnforcedStyleForMultiline: consistent_comma
 
 Style/YodaExpression:
   Enabled: false
