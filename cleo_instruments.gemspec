@@ -30,13 +30,11 @@ Gem::Specification.new do |spec|
   spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  # Specify which files should be added to the gem when it is released.
-  # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
-  gemspec = File.basename(__FILE__)
+  # Only the library code and its top-level docs ship in the gem.
+  # The `git ls-files -z` limits these to files that have been added into git.
   spec.files = IO.popen(%w[git ls-files -z], chdir: __dir__, err: IO::NULL) do |ls|
-    ls.readlines("\x0", chomp: true).reject do |f|
-      (f == gemspec) ||
-        f.start_with?(*%w[bin/ Gemfile test/ .circleci/ .rubocop.yml .gitignore])
+    ls.readlines("\x0", chomp: true).select do |f|
+      f.start_with?("lib/") || %w[README.md LICENSE.txt CHANGELOG.md].include?(f)
     end
   end
   spec.require_paths = ["lib"]
