@@ -5,8 +5,7 @@ module CleoInstruments
     # Configuration data for an Instrument
     # Since we can configure the instrument at the class level, but consume the instrument
     # as an instance, extracting the configuration helps to reduce duplication when
-    # referring to the same properties at different level of abstraction.
-    #
+    # referring to the same properties at different levels of abstraction.
     class Configuration
       require_relative '../services'
 
@@ -37,13 +36,13 @@ module CleoInstruments
       end
 
       # Should this Instrument count events?
-      #
-      # Returns Boolean
+      # @return [Boolean]
       def count_events?
         @count_events
       end
 
       # Should this Instrument report payload measurements as gauges?
+      # @return [Boolean]
       def gauge_events?
         @gauge_events
       end
@@ -53,11 +52,13 @@ module CleoInstruments
       end
 
       # Should this Instrument log events?
+      # @return [Boolean]
       def log_events?
         @log_events
       end
 
       # Should this Instrument time events?
+      # @return [Boolean]
       def time_events?
         @time_events
       end
@@ -75,7 +76,9 @@ module CleoInstruments
       end
 
       def exception_handling_service
-        return Services::NullExceptionHandlingService.new unless handle_exceptions?
+        unless handle_exceptions?
+          return Services::NullExceptionHandlingService.new
+        end
 
         @exception_handling_service || raise(Services::MissingServiceError)
       end

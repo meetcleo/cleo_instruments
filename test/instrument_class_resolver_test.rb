@@ -19,7 +19,8 @@ module CleoInstruments
       tset_namespace.const_set(:TestInstrument, Class.new)
 
       resolver = InstrumentClassResolver.new
-      assert_equal TestNamespace::TestInstrument, resolver.find_class('test.test_namespace')
+      assert_equal TestNamespace::TestInstrument,
+                   resolver.find_class('test.test_namespace')
 
       # Clean up the dynamically defined class.
       Object.send(:remove_const, 'TestNamespace')

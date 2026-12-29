@@ -10,6 +10,7 @@ module CleoInstruments
     extend Forwardable
 
     # Provides a reader for the instrument class resolver instance
+    # @return [InstrumentClassResolver]
     attr_reader :instrument_class_resolver
 
     # Initializes the EventHandler with an optional instrument class resolver.
@@ -29,7 +30,9 @@ module CleoInstruments
     # @param extra [Hash] additional data to pass with the event
     # @yield an optional block to be executed in the context of the event
     def handle(event_name, **extra, &)
-      register_instrument_for_event_name!(event_name) unless subscriber_registry.registered?(event_name)
+      unless subscriber_registry.registered?(event_name)
+        register_instrument_for_event_name!(event_name)
+      end
       subscriber_framework.instrument(event_name, **extra, &)
     end
 
@@ -51,7 +54,9 @@ module CleoInstruments
     def register_instrument_for_event_name!(event_name)
       instrument_class = instrument_class_resolver.find_class(event_name)
       if instrument_class.nil?
-        logger.debug { "Unknown instrument for event #{event_name}. Event will be ignored" }
+        logger.debug do
+          "Unknown instrument for event #{event_name}. Event will be ignored"
+        end
         return
       end
       subscriber_registry.register_subscriber(event_name, instrument_class)

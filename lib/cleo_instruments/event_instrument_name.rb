@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
 module CleoInstruments
-  # = EventInstrumentName
-  #
-  # Takes an ActiveSupport::Notification event name (e.g. +'render.action_view'+)
+  # Takes an ActiveSupport::Notifications event name (e.g. +'render.action_view'+)
   # and returns a String containing the +Instrument+ class name.
   #
-  # Note: That event names are written in reverse dot notation, and so the order is
-  # reversed to provide a more intuitive Ruby module structure.
+  # @note Event names are written in reverse dot notation, and so the order is
+  #   reversed to provide a more intuitive Ruby module structure.
   #
+  # @example
   #   EventInstrumentName.new('bar.foo').to_s
   #   # => 'Foo::BarInstrument'
   class EventInstrumentName < DelegateClass(String)

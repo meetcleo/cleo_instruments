@@ -2,7 +2,6 @@
 
 module CleoInstruments
   module Services
-    ##
     # A LoggingService is a class that handles the logging of data for a given event—most
     # likely by sharing it with a third-party service.
     #
@@ -19,11 +18,12 @@ module CleoInstruments
 
       # The "default" payload. Contains a set of keys and values we expect to be present on every event
       # @see SafelistedPayloads
-      # @return[Hash]
+      # @param event [ActiveSupport::Notifications::Event]
+      # @return [Hash]
       def default_payload(event:)
         updated_payload = super
         updated_payload.merge(
-          exception_message: Array(event.payload[:exception]).last,
+          exception_message: Array(event.payload[:exception]).last
         )
       end
     end

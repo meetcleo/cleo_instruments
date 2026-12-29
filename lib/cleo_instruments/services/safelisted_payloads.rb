@@ -6,20 +6,19 @@ module CleoInstruments
     # Any keys that are not safe-listed should not be instrumented
     #
     # @example
+    #   class SomeClassSomewhere
+    #     include SafelistedPayloads
     #
-    #     class SomeClassSomewhere
-    #       include SafelistedPayloads
-    #
-    #       allow_payload_keys :foo
-    #     end
-    #     s = SomeClassSomewhere.new(allow_payload_keys: :bar)
-    #     s.allowed_payload_keys # => :foo, :bar
-    #     s.safe_payload(event: Event.new(payload: {
-    #       foo: "foo-value",
-    #       bar: "bar-value",
-    #       fizz: "fizz-value"}
-    #     ))
-    #     # => { foo: "foo-value", bar: "bar-value" }
+    #     allow_payload_keys :foo
+    #   end
+    #   s = SomeClassSomewhere.new(allow_payload_keys: :bar)
+    #   s.allowed_payload_keys # => #<Set: {:foo, :bar}>
+    #   event = ActiveSupport::Notifications::Event.new(
+    #     'some.event', nil, nil, 1,
+    #     { foo: 'foo-value', bar: 'bar-value', fizz: 'fizz-value' }
+    #   )
+    #   s.safe_payload(event:)
+    #   # => { foo: 'foo-value', bar: 'bar-value', exception_class: nil }
     module SafelistedPayloads
       def self.included(base)
         base.class_eval do
@@ -46,23 +45,26 @@ module CleoInstruments
       end
 
       # The unsafe payload (contains all the original keys and values, unmodified)
+      # @param event [ActiveSupport::Notifications::Event]
       # @return [Hash]
       def unsafe_payload(event:)
         event.payload
       end
 
       # The "safe" payload. Contains only the safe-listed keys and their values
-      # @return[Hash]
+      # @param event [ActiveSupport::Notifications::Event]
+      # @return [Hash]
       def safe_payload(event:)
         payload_hash = unsafe_payload(event:).slice(*allowed_payload_keys)
         payload_hash.merge(default_payload(event:))
       end
 
       # The "default" payload. Contains a set of keys and values we expect to be present on every event
-      # @return[Hash]
+      # @param event [ActiveSupport::Notifications::Event]
+      # @return [Hash]
       def default_payload(event:)
         {
-          exception_class: Array(event.payload[:exception]).first,
+          exception_class: Array(event.payload[:exception]).first
         }
       end
 
@@ -70,7 +72,8 @@ module CleoInstruments
       module AllowedPayloadAccessors
         # Add one or more new keys to the list of allowed payload keys.
         # @see #allowed_payload_keys
-        # @param [Array<Symbol, String>]
+        # @param keys [Array<Symbol, String>] The keys to allow
+        # @return [void]
         def allow_payload_keys(*keys)
           keys.each { allowed_payload_keys.add(it.to_sym) }
         end
@@ -81,7 +84,9 @@ module CleoInstruments
         # @return [Set]
         def allowed_payload_keys
           @allowed_payload_keys ||= Set.new
-          @allowed_payload_keys.merge(self.class.allowed_payload_keys) if self.class.respond_to?(:allowed_payload_keys)
+          if self.class.respond_to?(:allowed_payload_keys)
+            @allowed_payload_keys.merge(self.class.allowed_payload_keys)
+          end
           @allowed_payload_keys
         end
       end

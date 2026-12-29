@@ -2,7 +2,6 @@
 
 module CleoInstruments
   module Services
-    ##
     # A GaugingService is a class that reports point-in-time measurements carried in an event's
     # payload—most likely by sharing them with a third-party service. Unlike counting and timing,
     # which derive their number from the event itself, a gauge's value is whatever the emitter put

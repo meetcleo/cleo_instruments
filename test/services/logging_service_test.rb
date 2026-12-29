@@ -13,7 +13,7 @@ module CleoInstruments
         exception = StandardError.new('Test message')
         full_payload = {
           exception: [exception.class.name, exception.message],
-          exception_object: exception,
+          exception_object: exception
         }
         event = stub(payload: full_payload)
         safe_payload = dummy_instance.safe_payload(event:)
@@ -21,7 +21,7 @@ module CleoInstruments
         assert_equal('Test message', safe_payload[:exception_message])
       end
 
-      test '#safe_payload includes exception_message as nil when exception absent' do
+      test '#safe_payload sets exception_message to nil with no exception' do
         dummy_instance = Class.new do
           include CleoInstruments::Services::LoggingService
         end.new
@@ -29,7 +29,7 @@ module CleoInstruments
         exception = StandardError.new('Test message')
         full_payload = {
           exception: nil,
-          exception_object: exception,
+          exception_object: exception
         }
         event = stub(payload: full_payload)
         safe_payload = dummy_instance.safe_payload(event:)

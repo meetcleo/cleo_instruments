@@ -14,7 +14,7 @@ module CleoInstruments
     rescue NameError
       raise(
         MissingInstrumentError,
-        "Couldn't find an Instrument named '#{instrument_class_name}'",
+        "Couldn't find an Instrument named '#{instrument_class_name}'"
       )
     end
   end

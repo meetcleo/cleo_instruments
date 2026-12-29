@@ -16,7 +16,9 @@ module CleoInstruments
       registry = SubscriberRegistry.new(framework)
       event_pattern = 'test.event'
       subscriber_class = create_subscriber_class('MockSubscriber')
-      framework.expects(:subscribe).with { equals('test.event') && instance_of(subscriber_class) }
+      framework.expects(:subscribe).with do
+        equals('test.event') && instance_of(subscriber_class)
+      end
       registry.register_subscriber(event_pattern, subscriber_class)
 
       assert registry.registered?(event_pattern)
@@ -65,11 +67,13 @@ module CleoInstruments
       assert_empty registry
     end
 
-    test '#unsubscribe_pattern! should unsubscribe and unregister only the given pattern' do
+    test '#unsubscribe_pattern! unsubscribes and removes only that pattern' do
       framework = create_framework
       subscriber_1 = stub('subscriber_1')
       subscriber_2 = stub('subscriber_2')
-      framework.stubs(:subscribe).returns(subscriber_1).then.returns(subscriber_2)
+      framework.stubs(:subscribe)
+        .returns(subscriber_1)
+        .then.returns(subscriber_2)
       registry = SubscriberRegistry.new(framework)
       subscriber_class_1 = create_subscriber_class('MockSubscriber1')
       subscriber_class_2 = create_subscriber_class('MockSubscriber2')
@@ -85,7 +89,7 @@ module CleoInstruments
       assert registry.registered?('test.event2')
     end
 
-    test '#unsubscribe_pattern! is a no-op when the pattern is not registered' do
+    test '#unsubscribe_pattern! is a no-op for an unregistered pattern' do
       framework = create_framework
       registry = SubscriberRegistry.new(framework)
       subscriber_class = create_subscriber_class('MockSubscriber')
@@ -114,7 +118,8 @@ module CleoInstruments
     private
 
     def create_framework
-      stub('subcriber_framework', subscribe: nil, unsubscribe: nil, monotonic_subscribe: nil)
+      stub('subcriber_framework', subscribe: nil, unsubscribe: nil,
+                                  monotonic_subscribe: nil)
     end
 
     def create_subscriber_class(class_name, time_events: false)

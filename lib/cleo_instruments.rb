@@ -1,11 +1,14 @@
 # frozen_string_literal: true
 
-require "delegate"
-require "forwardable"
-require "active_support"
-require "active_support/core_ext/object/blank"
-require "active_support/core_ext/string/inflections"
+require 'delegate'
+require 'forwardable'
+require 'active_support'
+require 'active_support/core_ext/object/blank'
+require 'active_support/core_ext/string/inflections'
 
+# Instrumentation framework for Rails built on ActiveSupport::Notifications.
+# Provides support for counting, timing, gauging, logging, and handling errors
+# in system events.
 module CleoInstruments
   require_relative 'cleo_instruments/version'
   require_relative 'cleo_instruments/null_logger'
@@ -43,7 +46,9 @@ module CleoInstruments
     # @return [nil]
     def reset_configuration!
       remove_instance_variable(:@configuration) if defined?(@configuration)
-      remove_instance_variable(:@subscriber_registry) if defined?(@subscriber_registry)
+      return unless defined?(@subscriber_registry)
+
+      remove_instance_variable(:@subscriber_registry)
     end
 
     # Stores a record of all of the registered event names and the Instrument that handles them
@@ -52,30 +57,33 @@ module CleoInstruments
       @subscriber_registry ||= SubscriberRegistry.new(subscriber_framework)
     end
 
-    # @param [String, Regexp] event_name
-    # @param [Hash] extra And additional payload data
-    # @param [Proc] block Any work that should be timed for this Instrument
+    # @param event_name [String]
+    # @param extra [Hash] Any additional payload data
+    # @yield [payload] Any work that should be timed for this Instrument
+    # @yieldparam payload [Hash] The event payload, which the block can add to
     def instrument(event_name, **extra, &)
       EventHandler.new.handle(event_name, **extra, &)
     end
 
     # Converts a rescued exception into a payload format that will get picked up by the ExceptionHandlingService
     #
-    # @example
+    # @param error [Exception, nil] The rescued exception
+    # @return [Hash] The exception payload, or an empty Hash when error is nil
     #
-    #     CleoInstruments.instrument('instrument_with_exception_handling') do |payload|
-    #       risky_business_logic
-    #     rescue => e
-    #       # perhaps add some payload about this being silenced
-    #       payload.merge!(CleoInstruments.error_to_instrument_payload(e))
-    #       fallback_value
-    #     end
+    # @example
+    #   CleoInstruments.instrument('instrument_with_exception_handling') do |payload|
+    #     risky_business_logic
+    #   rescue => e
+    #     # perhaps add some payload about this being silenced
+    #     payload.merge!(CleoInstruments.error_to_instrument_payload(e))
+    #     fallback_value
+    #   end
     def error_to_instrument_payload(error)
       return {} if error.nil?
 
       {
         exception_object: error,
-        exception: [error.class.name, error.message],
+        exception: [error.class.name, error.message]
       }
     end
 

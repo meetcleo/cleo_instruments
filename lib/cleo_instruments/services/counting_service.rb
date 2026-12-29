@@ -2,7 +2,6 @@
 
 module CleoInstruments
   module Services
-    ##
     # A CountingService is a class that handles the counting of data of a given event—most
     # likely by sharing it with a third-party service.
     # All CountingServices must implement, as a minimum, the methods described below

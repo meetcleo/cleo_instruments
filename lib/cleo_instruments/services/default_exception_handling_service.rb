@@ -2,6 +2,8 @@
 
 module CleoInstruments
   module Services
+    # Logs a warning on CleoInstruments.logger for each event whose payload
+    # carries an exception.
     class DefaultExceptionHandlingService
       include ExceptionHandlingService
       include SafelistedPayloads
@@ -9,7 +11,7 @@ module CleoInstruments
       def handle(event:)
         if event.payload.key?(:exception)
           CleoInstruments.logger.warn(<<~STRING.chomp)
-            Error caught in #{self.class.name}:#{' '}
+            Error caught in #{event.name}:#{' '}
             #{event.payload[:exception]}
           STRING
         else
