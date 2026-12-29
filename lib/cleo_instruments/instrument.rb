@@ -32,7 +32,7 @@ module CleoInstruments
   #
   #       self.counting_service = CleoInstruments::Services::MyCountingService.new
   #       self.gauging_service = CleoInstruments::Services::DefaultGaugingService.new(measurements: %i[depth])
-  #       self.handling_service = CleoInstruments::Services::MyErrorService.new
+  #       self.exception_handling_service = CleoInstruments::Services::MyErrorService.new
   #       self.logging_service = CleoInstruments::Services::MyLoggingService.new
   #       self.timing_service = CleoInstruments::Services::MyTimingService.new
   #
