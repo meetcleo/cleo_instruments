@@ -1,5 +1,10 @@
 # CleoInstruments
 
+[![Gem Version](https://badge.fury.io/rb/cleo_instruments@2x.png?icon=si%3Arubygems)](https://badge.fury.io/rb/cleo_instruments)
+
+[![Ruby](https://github.com/meetcleo/cleo_instruments/actions/workflows/ruby-tests.yml/badge.svg)](https://github.com/meetcleo/cleo_instruments/actions/workflows/ruby-tests.yml)
+
+
 `CleoInstruments` is a Ruby gem, built on top of `ActiveSupport::Notifications`,
 that turns event names into first-class `Instrument` classes capable of
 counting, gauging, timing, logging, and exception handling via pluggable
