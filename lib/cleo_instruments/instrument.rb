@@ -7,19 +7,15 @@ module CleoInstruments
   # event logging, and timing events. It allows the configuration of different
   # services to handle these aspects.
   #
-  # Examples:
-  #   # Simple example:
-  #   # This Instrument will only count render events, using the default
-  #   # CountingService.
+  # @example Count render events, using the default CountingService
   #   module ActionView
   #     class RenderInstrument < CleoInstruments::Instrument
   #       self.count_events = true
   #     end
   #   end
   #
-  #   # Complete example:
-  #   # This instrument will count, time, and log events, and handle
-  #   # any exceptions. The handle method performs additional custom work...
+  # @example Count, gauge, time and log render events, and handle exceptions
+  #   # The handle method performs additional custom work...
   #   module ActionView
   #     class RenderInstrument < CleoInstruments::Instrument
   #       self.count_events = true
@@ -45,6 +41,8 @@ module CleoInstruments
     require 'active_support/notifications'
     require_relative 'instrument/configuration'
 
+    # Raised when the framework cannot map an instrument to an event name or
+    # pattern.
     class UnnamedInstrumentError < StandardError
       def message
         'Cannot infer the event_pattern for an anonymous Instrument class'
@@ -54,8 +52,10 @@ module CleoInstruments
       extend Forwardable
 
       # We automatically create a Configuration object for each Instrument
+      # @return [Configuration]
       attr_writer :configuration
-      # Allows us to specify a pattern [String, Regexp] for event names to listen for
+      # Allows us to specify a pattern for event names to listen for
+      # @return [String, Regexp]
       attr_writer :event_pattern
 
       def_delegator :configuration, :count_events?
@@ -91,7 +91,9 @@ module CleoInstruments
         klass.configuration = Configuration.new
         # Don't subscribe if the Instrument class is anonymous. Anonymous Instruments
         # should be manually subscribed because their event_pattern won't be defined yet
-        klass.register_instrument_in_subscriber_registry! unless klass.anonymous?
+        return if klass.anonymous?
+
+        klass.register_instrument_in_subscriber_registry!
       end
 
       def register_instrument_in_subscriber_registry!
@@ -102,7 +104,7 @@ module CleoInstruments
       # are also accessed at the instance level, and so extracting the
       # configuration makes it easier to share across two layers of abstraction.
       #
-      # Returns Configuration object.
+      # @return [Configuration]
       def configuration
         @configuration ||= Configuration.new
       end
@@ -139,19 +141,18 @@ module CleoInstruments
     end
 
     # Main method to handle the instrumented event. Calls various services
-    # to handle counting, logging, timing, and exception handling for the event.
+    # to handle counting, gauging, logging, timing, and exception handling for
+    # the event. Takes the arguments that ActiveSupport::Notifications passes to
+    # a subscriber, and builds the event from them.
     #
-    # args - The arguments passed to the method ()
-    #
-    # Examples:
-    #
+    # @example
     #   instrument = CleoInstruments::Instrument.new
     #   # (You shouldn't have to call this yourself)
     #   ActiveSupport::Notifications.subscribe('foo.bar', instrument)
     #
-    # @see SubscriberRegistry#register_subscriber)
+    # @see SubscriberRegistry#register_subscriber
     #
-    # Returns nothing.
+    # @return [void]
     def call(*)
       event = event_class.new(*)
       count_event(event)
@@ -167,60 +168,53 @@ module CleoInstruments
 
     # Placeholder for handling the event, intended to be overridden in subclasses.
     #
-    # event: - The event to be handled.
+    # @param event [ActiveSupport::Notifications::Event] The event to be handled
+    # @return [void]
     #
-    # Examples:
-    #
+    # @example
     #   def handle(event:)
     #     # Custom handling logic here
     #   end
-    #
-    # Returns nothing.
     def handle(event:)
       # :noop:
     end
 
     # Calls the counting service to count the event.
     #
-    # event - The event to count.
-    #
-    # Returns nothing.
+    # @param event [ActiveSupport::Notifications::Event] The event to count
+    # @return [void]
     def count_event(event)
       counting_service.count(event:)
     end
 
     # Calls the gauging service to report the event's measurements.
     #
-    # event - The event carrying the measurements.
-    #
-    # Returns nothing.
+    # @param event [ActiveSupport::Notifications::Event] The event carrying the measurements
+    # @return [void]
     def gauge_event(event)
       gauging_service.gauge(event:)
     end
 
     # Calls the exception handling service to handle any exceptions in the event.
     #
-    # event - The event which may contain exceptions.
-    #
-    # Returns nothing.
+    # @param event [ActiveSupport::Notifications::Event] The event which may contain exceptions
+    # @return [void]
     def handle_exception(event)
       exception_handling_service.handle(event:)
     end
 
     # Calls the logging service to log the event.
     #
-    # event - The event to log.
-    #
-    # Returns nothing.
+    # @param event [ActiveSupport::Notifications::Event] The event to log
+    # @return [void]
     def log_event(event)
       logging_service.log(event:)
     end
 
     # Calls the timing service to time the event.
     #
-    # event - The event to time.
-    #
-    # Returns nothing.
+    # @param event [ActiveSupport::Notifications::Event] The event to time
+    # @return [void]
     def time_event(event)
       timing_service.time(event:)
     end

@@ -2,7 +2,6 @@
 
 module CleoInstruments
   module Services
-    ##
     # A TimingService is a class that handles the `duration` data of a given event—most
     # likely by sharing it with a third-party service.
     # All TimingServices must implement, as a minimum, the methods described below

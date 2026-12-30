@@ -31,7 +31,8 @@ module CleoInstruments
           value = event.payload[measurement]
           next if value.nil?
 
-          CleoInstruments.metric_reporter.gauge("#{event.name}.#{measurement}", value, **tags)
+          CleoInstruments.metric_reporter.gauge("#{event.name}.#{measurement}",
+                                                value, **tags)
         end
       end
 

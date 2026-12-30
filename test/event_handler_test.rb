@@ -14,8 +14,10 @@ module CleoInstruments
       CleoInstruments.stubs(:subscriber_framework).returns(mock_framework)
 
       mock_registry.stubs(:registered?).with(event_name).returns(false)
-      mock_registry.expects(:register_subscriber).with(event_name, anything).once
-      mock_framework.expects(:instrument).with(event_name, data: 'extra_data').once
+      mock_registry.expects(:register_subscriber).with(event_name,
+                                                       anything).once
+      mock_framework.expects(:instrument).with(event_name,
+                                               data: 'extra_data').once
 
       described_class.new.handle(event_name, data: 'extra_data')
     end
@@ -40,7 +42,8 @@ module CleoInstruments
       logger_mock = mock
       CleoInstruments.stubs(:logger).returns(logger_mock)
       CleoInstruments::InstrumentClassResolver.any_instance.stubs(:find_class).returns(nil)
-      CleoInstruments.stubs(:subscriber_registry).returns(stub(registered?: false))
+      registry = stub(registered?: false)
+      CleoInstruments.stubs(:subscriber_registry).returns(registry)
       logger_mock.expects(:debug).once
 
       described_class.new.handle(event_name)

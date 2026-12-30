@@ -7,7 +7,9 @@ module CleoInstruments
     test 'NullLogger accepts every standard log level' do
       logger = NullLogger.new
 
-      %i[debug info warn error fatal].each { |level| assert_nil logger.public_send(level, 'message') }
+      %i[debug info warn error fatal].each do |level|
+        assert_nil logger.public_send(level, 'message')
+      end
     end
 
     test 'NullMetricReporter accepts counters, durations and gauges' do

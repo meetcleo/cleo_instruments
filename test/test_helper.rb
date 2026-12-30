@@ -23,7 +23,9 @@ module CleoInstrumentsTestExtensions
   def described_class
     parts = self.class.name.split('::')
     class_name = parts.last.sub(/Test$/, '')
-    parent_module = parts[0..-2].inject(Object) { |mod, name| mod.const_get(name) }
+    parent_module = parts[0..-2].inject(Object) do |mod, name|
+      mod.const_get(name)
+    end
     parent_module.const_get(class_name)
   end
 end

@@ -67,7 +67,7 @@ module CleoInstruments
       assert_predicate instrument_class, :gauge_events?
     end
 
-    test '.gauging_service has no default, so gauging without one is an error' do
+    test '.gauging_service has no default, so gauging without one raises' do
       instrument_class = Class.new(Instrument)
       instrument_class.gauge_events = true
 

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module CleoInstruments
+  # Namespace for the various services that can be defined as part of an
+  # Instrument.
   module Services
     require_relative 'services/missing_service_error'
     require_relative 'services/safelisted_payloads'

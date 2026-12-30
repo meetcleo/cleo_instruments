@@ -1,8 +1,217 @@
+plugins:
+  - rubocop-magic_numbers
+  - rubocop-minitest
+  - rubocop-performance
+  - rubocop-rake
+
 AllCops:
+  NewCops: enable
   TargetRubyVersion: 3.4
 
-Style/StringLiterals:
-  EnforcedStyle: double_quotes
+Layout/EmptyLineBetweenDefs:
+  DefLikeMacros:
+    - test
 
-Style/StringLiteralsInInterpolation:
-  EnforcedStyle: double_quotes
+Layout/LeadingCommentSpace:
+  Enabled: true
+  AllowRBSInlineAnnotation: true
+
+Layout/LineContinuationLeadingSpace:
+  Enabled: false
+
+Layout/LineEndStringConcatenationIndentation:
+  EnforcedStyle: indented
+
+Layout/LineLength:
+  AutoCorrect: true
+  AllowHeredoc: true
+  AllowURI: true
+  Enabled: true
+  Max: 80
+  AllowedPatterns:
+    - "\\A\\s*#"
+
+Layout/MultilineMethodCallIndentation:
+  EnforcedStyle: indented
+
+Lint/MissingSuper:
+  Enabled: false
+
+Lint/TrailingCommaInAttributeDeclaration:
+  Enabled: true
+
+MagicNumbers/NoArgument:
+  Enabled: true
+  Exclude:
+    - "test/**/*"
+  IgnoredMethods:
+    - "[]"
+    - at_least
+    - fetch
+    - first
+    - last
+    - take
+    - times
+  PermittedValues:
+    - -1
+    - 0
+    - 1
+
+MagicNumbers/NoAssignment:
+  Enabled: true
+  Exclude:
+    - "test/**/*"
+  PermittedValues:
+    - -1
+    - 0
+    - 1
+
+MagicNumbers/NoDefault:
+  Enabled: true
+  Exclude:
+    - "test/**/*"
+
+MagicNumbers/NoReturn:
+  Enabled: true
+  Exclude:
+    - "test/**/*"
+  PermittedReturnValues:
+    - -1
+    - 0
+    - 1
+
+Metrics/BlockLength:
+  Enabled: false
+
+Metrics/ClassLength:
+  Enabled: false
+
+Metrics/ModuleLength:
+  Enabled: false
+
+Metrics/ParameterLists:
+  Enabled: false
+
+Metrics/PerceivedComplexity:
+  Enabled: true
+
+Minitest:
+  Enabled: true
+
+Minitest/AssertEmptyLiteral:
+  Enabled: false
+
+Minitest/AssertInDelta:
+  Enabled: false
+
+Minitest/AssertRaisesCompoundBody:
+  Enabled: false
+
+Minitest/AssertRaisesWithRegexpArgument:
+  Enabled: false
+
+Minitest/AssertTruthy:
+  Enabled: false
+
+Minitest/DuplicateTestRun:
+  Enabled: false
+
+Minitest/EmptyLineBeforeAssertionMethods:
+  Enabled: false
+
+Minitest/MultipleAssertions:
+  Enabled: false
+
+Minitest/NoAssertions:
+  Enabled: false
+
+Minitest/NoTestCases:
+  Enabled: false
+
+Minitest/NonPublicTestMethod:
+  Enabled: false
+
+Minitest/RefuteFalse:
+  Enabled: false
+
+Minitest/UnspecifiedException:
+  Enabled: false
+
+Naming/MemoizedInstanceVariableName:
+  EnforcedStyleForLeadingUnderscores: optional
+
+Naming/PredicateMethod:
+  AllowBangMethods: true
+  AllowedMethods:
+    - call
+    - condition
+    - value
+
+Naming/VariableNumber:
+  Enabled: false
+
+Performance/Count:
+  Enabled: false
+
+Performance/Detect:
+  Enabled: false
+
+Performance/RedundantMerge:
+  Enabled: false
+
+Style/AsciiComments:
+  Enabled: false
+
+Style/CommentAnnotation:
+  Enabled: false
+
+Style/Copyright:
+  Enabled: false
+
+Style/DateTime:
+  Enabled: true
+
+Style/Documentation:
+  Enabled: true
+
+Style/EmptyClassDefinition:
+  Enabled: false
+
+Style/FrozenStringLiteralComment:
+  Enabled: true
+
+Style/HashSyntax:
+  EnforcedShorthandSyntax: always
+
+Style/Lambda:
+  Enabled: false
+
+Style/ModuleFunction:
+  Enabled: false
+
+Style/MultilineBlockChain:
+  Enabled: false
+
+Style/MultilineMemoization:
+  Enabled: false
+
+Style/NumericLiterals:
+  MinDigits: 14
+
+Style/ParallelAssignment:
+  Enabled: false
+
+Style/RedundantConstantBase:
+  Enabled: false
+
+Style/RescueStandardError:
+  Enabled: false
+
+Style/SymbolArray:
+  Enabled: false
+
+Style/TrailingCommaInBlockArgs:
+  Enabled: true
+
+Style/YodaExpression:
+  Enabled: false

@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 module CleoInstruments
-  require 'forwardable'
-
   # SubscriberRegistry is a specialized class designed to manage the registration,
   # unsubscription, and tracking of event subscribers. It extends the functionality
   # of a Hash to map event patterns to subscribers.
   class SubscriberRegistry < DelegateClass(Hash)
+    require 'forwardable'
+
     extend Forwardable
 
     # The framework that accepts subscribe events, such as ActiveSupport::Notifications.
@@ -46,7 +46,10 @@ module CleoInstruments
     # @param [String, Regexp] event_pattern The event pattern to subscribe to.
     # @param [CleoInstruments::Instrument] instrument_class The subscriber class to register.
     def register_subscriber(event_pattern, instrument_class)
-      register(event_pattern.to_s, instrument_class) unless registered?(event_pattern.to_s)
+      return if registered?(event_pattern.to_s)
+
+      register(event_pattern.to_s,
+               instrument_class)
     end
 
     # Unsubscribes all subscribers and clears the registry.
@@ -60,7 +63,7 @@ module CleoInstruments
     end
 
     # Unsubscribes and removes a single event pattern's subscriber, leaving every
-    # other registered subscriber untouched. Use this (instead of #unsubscribe_all!)
+    # other registered subscriber untouched. Use this (instead of {#unsubscribe_all!})
     # when cleaning up a subscriber registered ad hoc, e.g. in a test, so that
     # unrelated Instrument subclasses stay subscribed for the rest of the process.
     # @param [String, Regexp] event_pattern The event pattern to unsubscribe.
@@ -88,10 +91,14 @@ module CleoInstruments
     # @param [CleoInstruments::Instrument] instrument_class The subscriber class to instantiate and register.
     def register(event_pattern, instrument_class)
       callback = instrument_class.new
-      subscribe_method = callback.time_events? ? :monotonic_subscribe : :subscribe
+      subscribe_method = if callback.time_events?
+                           :monotonic_subscribe
+                         else
+                           :subscribe
+                         end
       subscriber = subscriber_framework.public_send(subscribe_method,
                                                     event_pattern.to_s,
-                                                    callback,)
+                                                    callback)
       self[event_pattern] = subscriber
     end
 

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module CleoInstruments
+  # Holds the system-wide configuration for the CleoInstruments gem.
   class Configuration
     require 'active_support/notifications'
     require_relative 'null_logger'
